@@ -13,20 +13,7 @@ import { SyncChip } from './components/SyncChip.tsx'
 import { StoreContext, SyncContext } from './store/StoreContext.tsx'
 import { loadServices, useTitleViews, useWatchlistState, type AppServices } from './store/useWatchlist.ts'
 import type { WatchlistStore } from './store/watchlistStore.ts'
-import {
-  DEFAULT_QUERY,
-  activeFilterCount,
-  filterEntries,
-  groupEntries,
-  phasesIn,
-  reviveQuery,
-  sagasIn,
-  sortEntries,
-  toEntries,
-  type ListEntry,
-  type FilterValues,
-  type ListQuery,
-} from './ui/listQuery.ts'
+import { DEFAULT_QUERY, browse, reviveQuery, switchUniverse, type FilterValues, type ListEntry, type ListQuery } from './ui/listQuery.ts'
 import { useActions, type OpenDetailOptions } from './ui/useActions.ts'
 import { usePersistentState } from './ui/usePersistentState.ts'
 import { useRoute } from './ui/route.ts'
@@ -76,27 +63,10 @@ function Shell({ store }: { store: WatchlistStore }) {
   }, [route.page])
 
   const deferred = useDeferredValue(query)
-  // "Release by season" turns each show into one row per season.
-  const entries = useMemo(() => toEntries(views, deferred.sort === 'release-seasons'), [views, deferred.sort])
-  const filtered = useMemo(() => filterEntries(entries, deferred), [entries, deferred])
-  const groups = useMemo(() => groupEntries(sortEntries(filtered, deferred.sort), deferred.sort), [filtered, deferred.sort])
-  const sagas = useMemo(() => sagasIn(views, query.universe), [views, query.universe])
-  const phases = useMemo(() => phasesIn(views, query.universe), [views, query.universe])
+  const list = useMemo(() => browse(views, deferred), [views, deferred])
 
-  const update = (patch: Partial<ListQuery>) =>
-    setQuery((q) => {
-      const next = { ...q, ...patch }
-      // Switching universe drops filters that don't exist on the other side.
-      if (patch.universe && patch.universe !== q.universe) {
-        next.sagas = []
-        next.phase = null
-        if (patch.universe === 'other' && next.sort === 'story') next.sort = 'release'
-      }
-      return next
-    })
-
+  const update = (patch: Partial<ListQuery>) => setQuery((q) => ({ ...q, ...patch }))
   const filterValues: FilterValues = { sagas: query.sagas, phase: query.phase, status: query.status }
-  const countFor = (f: FilterValues) => filterEntries(entries, { ...query, ...f }).length
   const toggleEntry = useCallback(
     (e: ListEntry) => actions.toggle(e.view, e.season),
     [actions],
@@ -150,19 +120,25 @@ function Shell({ store }: { store: WatchlistStore }) {
             </main>
           ) : (
             <main>
-              <BrowseHeader views={views} universe={query.universe} onUniverse={(u) => update({ universe: u })} onOpen={openDetail} />
+              <BrowseHeader
+                views={views}
+                list={list}
+                universe={query.universe}
+                onUniverse={(u) => setQuery((q) => switchUniverse(q, u))}
+                onOpen={openDetail}
+              />
               <div className="mt-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-                <FilterSidebar value={filterValues} onChange={update} sagas={sagas} phases={phases} />
+                <FilterSidebar value={filterValues} onChange={update} sagas={list.sagas} phases={list.phases} />
                 <div className="min-w-0">
                   <Toolbar query={query} onChange={update} onOpenFilters={() => setFiltersOpen(true)}>
                     <ActiveFilterChips value={filterValues} onChange={update} />
                   </Toolbar>
                   <TitleList
-                    groups={groups}
-                    showYear={deferred.sort !== 'release' && deferred.sort !== 'release-seasons'}
+                    groups={list.groups}
+                    showYear={list.showYear}
                     onToggle={toggleEntry}
                     onOpen={openDetail}
-                    filtered={activeFilterCount(query) > 0 || query.search !== ''}
+                    filtered={list.filtered}
                     onClearFilters={() => update({ type: 'all', sagas: [], phase: null, status: 'all', search: '' })}
                   />
                 </div>
@@ -172,10 +148,10 @@ function Shell({ store }: { store: WatchlistStore }) {
                 onOpenChange={setFiltersOpen}
                 value={filterValues}
                 onApply={update}
-                countFor={countFor}
-            noun={deferred.sort === 'release-seasons' ? 'result' : 'title'}
-                sagas={sagas}
-                phases={phases}
+                countFor={list.countFor}
+                noun={list.noun}
+                sagas={list.sagas}
+                phases={list.phases}
               />
             </main>
           )}

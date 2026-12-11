@@ -2,7 +2,8 @@ import type { TitleView } from '../lib/catalogView.ts'
 import { todayIso } from '../lib/partialDate.ts'
 import type { Universe } from '../lib/types.ts'
 import { formatCountdown, plural } from '../ui/format.ts'
-import { sagaColor, sagaRank } from '../ui/sagas.ts'
+import type { BrowseList } from '../ui/listQuery.ts'
+import { sagaColor } from '../ui/sagas.ts'
 import { nextRelease, watchesInYear } from '../ui/stats.ts'
 
 const UNIVERSES: { id: Universe; label: string }[] = [
@@ -16,18 +17,18 @@ const UNIVERSES: { id: Universe; label: string }[] = [
  */
 export function BrowseHeader({
   views,
+  list,
   universe,
   onUniverse,
   onOpen,
 }: {
   onOpen: (id: string) => void
   views: TitleView[]
+  list: BrowseList
   universe: Universe
   onUniverse: (u: Universe) => void
 }) {
-  const mine = views.filter((v) => v.title.universe === universe)
-  const watched = mine.filter((v) => v.summary.status === 'watched').length
-  const sagas = [...new Set(mine.map((v) => v.title.saga))].sort((a, b) => sagaRank(a) - sagaRank(b))
+  const mine = list.universes[universe]
   const today = todayIso()
   const next = nextRelease(views, universe, today)
   const thisYear = watchesInYear(views, today.slice(0, 4))
@@ -36,8 +37,7 @@ export function BrowseHeader({
     <div className="px-3 sm:px-4">
       <div role="tablist" aria-label="Universe" className="flex gap-6">
         {UNIVERSES.map((u) => {
-          const items = views.filter((v) => v.title.universe === u.id)
-          const done = items.filter((v) => v.summary.status === 'watched').length
+          const { done, total } = list.universes[u.id]
           const active = u.id === universe
           return (
             <button
@@ -49,7 +49,7 @@ export function BrowseHeader({
             >
               <span className="font-display text-xl font-semibold">{u.label}</span>{' '}
               <span className="text-sm tabular-nums">
-                {done}/{items.length}
+                {done}/{total}
               </span>
             </button>
           )
@@ -57,20 +57,16 @@ export function BrowseHeader({
       </div>
 
       {/* Rings share the row, and scroll sideways if there are more sagas than fit. */}
-      <ul className="-mx-3 mt-3 flex gap-2 overflow-x-auto px-3 sm:-mx-4 sm:px-4" aria-label={`${watched} of ${mine.length} watched`}>
-        {sagas.map((saga) => {
-          const items = mine.filter((v) => v.title.saga === saga)
-          const done = items.filter((v) => v.summary.status === 'watched').length
-          return (
-            <li key={saga} className="flex max-w-[5.25rem] min-w-[3.75rem] flex-1 flex-col items-center gap-1" aria-label={`${saga}: ${done} of ${items.length} watched`}>
-              <Ring done={done} total={items.length} color={sagaColor(saga)} />
-              <span className="line-clamp-2 text-center text-xs leading-tight text-muted" aria-hidden="true">
-                {/* Wrap between words, never at the hyphen in "Spider-Man". */}
-                {saga.replace(/-/g, '\u2011')}
-              </span>
-            </li>
-          )
-        })}
+      <ul className="-mx-3 mt-3 flex gap-2 overflow-x-auto px-3 sm:-mx-4 sm:px-4" aria-label={`${mine.done} of ${mine.total} watched`}>
+        {list.sagaProgress.map(({ saga, done, total }) => (
+          <li key={saga} className="flex max-w-[5.25rem] min-w-[3.75rem] flex-1 flex-col items-center gap-1" aria-label={`${saga}: ${done} of ${total} watched`}>
+            <Ring done={done} total={total} color={sagaColor(saga)} />
+            <span className="line-clamp-2 text-center text-xs leading-tight text-muted" aria-hidden="true">
+              {/* Wrap between words, never at the hyphen in "Spider-Man". */}
+              {saga.replace(/-/g, '\u2011')}
+            </span>
+          </li>
+        ))}
       </ul>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
         {next && (

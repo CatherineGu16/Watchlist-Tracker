@@ -3,7 +3,7 @@ import { buildTitleViews } from '../lib/catalogView.ts'
 import { emptyData } from '../lib/privateData.ts'
 import type { Catalog, Title } from '../lib/types.ts'
 import { checkOff } from '../lib/watchActions.ts'
-import { DEFAULT_QUERY, filterEntries, reviveQuery, groupEntries, normalize, sortableTitle, sortEntries, toEntries, type ListEntry, type ListQuery } from './listQuery.ts'
+import { DEFAULT_QUERY, browse, filterEntries, reviveQuery, groupEntries, normalize, sortableTitle, sortEntries, switchUniverse, toEntries, type ListEntry, type ListQuery } from './listQuery.ts'
 
 const t = (id: string, over: Partial<Title>): Title => ({
   id,
@@ -159,5 +159,54 @@ describe('reviveQuery', () => {
     expect(reviveQuery(null)).toEqual(DEFAULT_QUERY)
     expect(reviveQuery('junk')).toEqual(DEFAULT_QUERY)
     expect(reviveQuery({ sagas: ['Infinity Saga', 3, null] }).sagas).toEqual(['Infinity Saga'])
+  })
+})
+
+describe('browse', () => {
+  it('lists the universe in groups, with its saga and phase options', () => {
+    const list = browse(views, q({}))
+    expect(list.groups.map((g) => g.key)).toEqual(['2008', '2011', '2012', '2021', '2026'])
+    expect(list.sagas).toEqual(['Infinity Saga', 'Multiverse Saga'])
+    expect(list.phases).toEqual([1, 4, 6])
+  })
+  it('counts what other filter values would show, for the Filters drawer', () => {
+    expect(browse(views, q({})).countFor({ sagas: ['Multiverse Saga'], phase: null, status: 'all' })).toBe(2)
+    expect(browse(views, q({ type: 'movie' })).countFor({ sagas: ['Multiverse Saga'], phase: null, status: 'all' })).toBe(1)
+  })
+  it('knows when search or filters narrow the list', () => {
+    expect(browse(views, q({})).filtered).toBe(false)
+    expect(browse(views, q({ search: 'iron' })).filtered).toBe(true)
+    expect(browse(views, q({ type: 'movie' })).filtered).toBe(true)
+  })
+  it('shows a year on each row only when the groups are not years already', () => {
+    expect(browse(views, q({ sort: 'release' })).showYear).toBe(false)
+    expect(browse(views, q({ sort: 'release-seasons' })).showYear).toBe(false)
+    expect(browse(views, q({ sort: 'title' })).showYear).toBe(true)
+  })
+  it('calls a row a result when seasons are listed on their own', () => {
+    expect(browse(views, q({ sort: 'release-seasons' })).noun).toBe('result')
+    expect(browse(views, q({ sort: 'release' })).noun).toBe('title')
+  })
+  it('counts watched titles per universe, and per saga in saga order', () => {
+    const list = browse(views, q({}))
+    expect(list.universes).toEqual({ mcu: { done: 2, total: 5 }, other: { done: 0, total: 1 } })
+    expect(list.sagaProgress).toEqual([
+      { saga: 'Infinity Saga', done: 2, total: 3 },
+      { saga: 'Multiverse Saga', done: 0, total: 2 },
+    ])
+  })
+})
+
+describe('switchUniverse', () => {
+  it('drops the saga and phase filters, which belong to one universe', () => {
+    expect(switchUniverse(q({ sagas: ['Infinity Saga'], phase: 1, status: 'watched' }), 'other')).toEqual(q({ universe: 'other', status: 'watched' }))
+  })
+  it('moves story order to release order for Other Marvel, which has no timeline', () => {
+    expect(switchUniverse(q({ sort: 'story' }), 'other').sort).toBe('release')
+    expect(switchUniverse(q({ universe: 'other', sort: 'title' }), 'mcu').sort).toBe('title')
+  })
+  it('changes nothing when the universe stays the same', () => {
+    const same = q({ sagas: ['Infinity Saga'] })
+    expect(switchUniverse(same, 'mcu')).toBe(same)
   })
 })

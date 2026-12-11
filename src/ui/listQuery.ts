@@ -214,3 +214,61 @@ export function phasesIn(views: TitleView[], universe: Universe): number[] {
 export function activeFilterCount(q: ListQuery): number {
   return (q.type !== 'all' ? 1 : 0) + (q.sagas.length ? 1 : 0) + (q.phase !== null ? 1 : 0) + (q.status !== 'all' ? 1 : 0)
 }
+
+/** Switching universe drops filters that don't exist on the other side. */
+export function switchUniverse(q: ListQuery, universe: Universe): ListQuery {
+  if (universe === q.universe) return q
+  // Other Marvel has no single timeline to put in story order.
+  const sort = universe === 'other' && q.sort === 'story' ? 'release' : q.sort
+  return { ...q, universe, sagas: [], phase: null, sort }
+}
+
+export interface WatchedCount {
+  done: number
+  total: number
+}
+
+/** Everything the Browse page shows for a query. */
+export interface BrowseList {
+  groups: ListGroup[]
+  /** Filter options in the query's universe. */
+  sagas: string[]
+  phases: number[]
+  /** How many rows other filter values would show, for the Filters drawer. */
+  countFor: (f: FilterValues) => number
+  /** Search or filters narrow the list. */
+  filtered: boolean
+  /** Rows show their year unless the groups are years already. */
+  showYear: boolean
+  /** What one row is: a season on its own in "Release by season", otherwise a title. */
+  noun: 'result' | 'title'
+  /** Whole titles watched, per universe. */
+  universes: Record<Universe, WatchedCount>
+  /** Whole titles watched per saga of the query's universe, in saga order. */
+  sagaProgress: (WatchedCount & { saga: string })[]
+}
+
+export function browse(views: TitleView[], q: ListQuery): BrowseList {
+  const bySeason = q.sort === 'release-seasons'
+  const entries = toEntries(views, bySeason)
+  const sagas = sagasIn(views, q.universe)
+  const inUniverse = views.filter((v) => v.title.universe === q.universe)
+  return {
+    groups: groupEntries(sortEntries(filterEntries(entries, q), q.sort), q.sort),
+    sagas,
+    phases: phasesIn(views, q.universe),
+    countFor: (f) => filterEntries(entries, { ...q, ...f }).length,
+    filtered: activeFilterCount(q) > 0 || q.search !== '',
+    showYear: q.sort !== 'release' && !bySeason,
+    noun: bySeason ? 'result' : 'title',
+    universes: {
+      mcu: watchedCount(views.filter((v) => v.title.universe === 'mcu')),
+      other: watchedCount(views.filter((v) => v.title.universe === 'other')),
+    },
+    sagaProgress: sagas.map((saga) => ({ saga, ...watchedCount(inUniverse.filter((v) => v.title.saga === saga)) })),
+  }
+}
+
+function watchedCount(views: TitleView[]): WatchedCount {
+  return { done: views.filter((v) => v.summary.status === 'watched').length, total: views.length }
+}
