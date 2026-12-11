@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
 import type { TitleView } from '../lib/catalogView.ts'
 import { todayIso } from '../lib/partialDate.ts'
-import { hasDatedWatch, isFinished } from '../lib/status.ts'
-import type { Collection, Season, Universe } from '../lib/types.ts'
+import { checkOffDecision } from '../lib/checkOff.ts'
+import { importBackup } from '../lib/privateData.ts'
+import type { Collection, PrivateData, Season, Universe, Watch } from '../lib/types.ts'
 import {
   checkOff,
   deleteWatch,
@@ -13,6 +14,7 @@ import {
   setGroupPlacement,
   startSeason,
   updateWatch,
+  type Edit,
   type NewWatch,
   type WatchPatch,
 } from '../lib/watchActions.ts'
@@ -31,7 +33,6 @@ import {
 } from '../lib/customTitles.ts'
 import { useStore } from '../store/StoreContext.tsx'
 import { catalog } from '../store/useWatchlist.ts'
-import type { Edit } from '../store/watchlistStore.ts'
 
 /** Every change goes through here: apply, save, and confirm with an Undo. */
 export interface OpenDetailOptions {
@@ -60,43 +61,21 @@ export function useActions(openDetail?: (titleId: string, opts?: OpenDetailOptio
     }
 
     return {
-      /** Checkbox on a movie/special row. Checks off today; once watched with a date, opens the title. */
-      toggleMovie(v: TitleView) {
-        const finished = v.watches.filter(isFinished)
-        if (hasDatedWatch(v.watches)) {
-          openDetail?.(v.title.id)
-        } else if (finished.length === 0) {
-          const today = todayIso()
-          const label = `Checked off ${v.title.title}`
-          const id = store.apply((d, c) => checkOff(d, c, v.title.id, today), label)
-          if (id === null) return
-          toast(label, [...(openDetail ? [{ label: 'Change date', onClick: () => openDetail(v.title.id, { editLatest: true }) }] : []), undoOf(id)])
-        } else if (finished.length === 1 && v.watches.length === 1) {
-          run(`Unchecked ${v.title.title}`, (d, c) => deleteWatch(d, c, finished[0].id))
-        } else {
-          // Several watches: pick which one to remove in the detail panel.
-          openDetail?.(v.title.id)
-        }
-      },
-      /** Checkbox on a season row: same rules as a movie, scoped to that season. */
-      toggleSeason(v: TitleView, s: Season) {
-        const mine = v.watches.filter((w) => w.seasonId === s.id)
-        const finished = mine.filter(isFinished)
-        const name = `${v.title.title} ${s.label}`
-        if (hasDatedWatch(mine)) {
-          openDetail?.(v.title.id)
-        } else if (mine.length === 0) {
-          const today = todayIso()
-          const label = `Checked off ${name}`
-          const id = store.apply((d, c) => checkOff(d, c, v.title.id, today, s.id), label)
-          if (id === null) return
-          toast(label, [...(openDetail ? [{ label: 'Open', onClick: () => openDetail(v.title.id) }] : []), undoOf(id)])
-        } else if (finished.length === 1 && mine.length === 1) {
-          run(`Unchecked ${name}`, (d, c) => deleteWatch(d, c, finished[0].id))
-        } else {
-          // Rewatches or a season in progress: handle it in the show's panel.
-          openDetail?.(v.title.id)
-        }
+      /**
+       * The checkmark of a movie, special or season (season null for the first two). When the tap
+       * should open the title, `openTitle` does it; by default that's the detail panel.
+       */
+      toggle(v: TitleView, season: Season | null, openTitle = () => openDetail?.(v.title.id)) {
+        const decision = checkOffDecision(v, season, todayIso())
+        if (decision.kind === 'open-title') return openTitle()
+        if (decision.kind === 'uncheck') return run(decision.label, decision.edit)
+        const id = store.apply(decision.edit, decision.label)
+        if (id === null) return
+        const followUp =
+          decision.followUp === 'change-date'
+            ? { label: 'Change date', onClick: () => openDetail?.(v.title.id, { editLatest: true }) }
+            : { label: 'Open', onClick: () => openDetail?.(v.title.id) }
+        toast(decision.label, [...(openDetail ? [followUp] : []), undoOf(id)])
       },
       logWatch(v: TitleView, w: Omit<NewWatch, 'titleId'>, label = `Logged a watch of ${v.title.title}`) {
         run(label, (d, c) => logWatch(d, c, { ...w, titleId: v.title.id }))
@@ -111,9 +90,10 @@ export function useActions(openDetail?: (titleId: string, opts?: OpenDetailOptio
         const today = todayIso()
         run(`Started ${v.title.title} ${s.label}`, (d, c) => startSeason(d, c, v.title.id, s.id, today))
       },
-      finishSeason(v: TitleView, s: Season, watchId: string) {
+      finishWatch(v: TitleView, w: Watch) {
         const today = todayIso()
-        run(`Finished ${v.title.title} ${s.label}`, (d, c) => finishWatch(d, c, watchId, today))
+        const season = v.seasons.find((s) => s.id === w.seasonId)
+        run(`Finished ${v.title.title}${season ? ` ${season.label}` : ''}`, (d, c) => finishWatch(d, c, w.id, today))
       },
       markSeasonWatched(v: TitleView, s: Season) {
         const today = todayIso()
@@ -156,6 +136,9 @@ export function useActions(openDetail?: (titleId: string, opts?: OpenDetailOptio
       },
       resetGroupPlacement() {
         run('Back to the recommended placement', (d, c) => resetGroupPlacement(d, c))
+      },
+      importBackup(incoming: PrivateData, mode: 'merge' | 'replace') {
+        run(mode === 'merge' ? 'Imported backup' : 'Replaced data from backup', (d) => importBackup(d, incoming, mode))
       },
       /** Episode stepper: saved quietly, no toast for every tap. */
       setEpisodes(watchId: string, episodes: number, episodeCount: number | null) {

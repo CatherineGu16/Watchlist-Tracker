@@ -19,7 +19,7 @@ export function Settings({
       <div className="mt-2 space-y-4">
         <SyncPanel />
         <GroupPlacement actions={actions} />
-        <BackupPanel />
+        <BackupPanel actions={actions} />
         <ThemePicker />
         {/* TMDB's API terms ask for its logo and this exact notice, less prominent than the app's own name. */}
         <footer className="flex flex-col items-start gap-1.5 px-1 pt-2 text-xs text-muted">

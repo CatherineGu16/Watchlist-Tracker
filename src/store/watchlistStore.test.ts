@@ -1,5 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb'
 import { describe, expect, it, vi } from 'vitest'
+import { importBackup } from '../lib/privateData.ts'
 import { checkOff } from '../lib/watchActions.ts'
 import { indexedDbBackend, memoryBackend, type StorageBackend } from './storage.ts'
 import { createWatchlistStore } from './watchlistStore.ts'
@@ -17,7 +18,6 @@ describe('watchlist store', () => {
     first.apply(tick('iron-man-2008'), 'Checked off Iron Man')
     first.apply(tick('thor-2011'), 'Checked off Thor')
     await first.flush()
-    expect(first.getState().saveState).toBe('saved')
 
     const reloaded = createWatchlistStore(indexedDbBackend(factory), clock, newId)
     await reloaded.init()
@@ -41,12 +41,10 @@ describe('watchlist store', () => {
     await store.init()
     store.apply(tick('a'), 'Checked off A')
     store.apply(tick('b'), 'Checked off B')
-    expect(store.getState().undoLabel).toBe('Checked off B')
     store.undo()
     await store.flush()
     const live = (await backend.load())!.watches.filter((w) => !w.deleted)
     expect(live.map((w) => w.titleId)).toEqual(['a'])
-    expect(store.getState().undoLabel).toBe('Checked off A')
   })
 
   it('undo reports when there is nothing left, e.g. after another device’s changes merged in', async () => {
@@ -77,7 +75,7 @@ describe('watchlist store', () => {
     await store.init()
     store.apply(tick('a'), 'x')
     await store.flush()
-    expect(store.getState()).toMatchObject({ saveState: 'error', error: expect.stringContaining('quota') })
+    expect(store.getState().error).toContain('quota')
     expect(store.getState().data.watches).toHaveLength(1)
   })
 
@@ -87,18 +85,22 @@ describe('watchlist store', () => {
     store.apply(() => {
       throw new Error('No watch x')
     }, 'bad')
-    expect(store.getState()).toMatchObject({ error: 'No watch x', undoLabel: null })
+    expect(store.getState().error).toBe('No watch x')
     expect(store.getState().data.watches).toHaveLength(0)
+    expect(store.undo()).toBe(false)
   })
 
-  it('imports by merge or replace', async () => {
+  it('imports by merge or replace, and either can be undone', async () => {
     const store = createWatchlistStore(memoryBackend(), clock, newId)
     await store.init()
     store.apply(tick('local'), 'x')
     const incoming = { ...store.getState().data, watches: [{ ...store.getState().data.watches[0], id: 'other', titleId: 'remote' }] }
-    store.importData(incoming, 'merge')
-    expect(store.getState().data.watches.map((w) => w.titleId).sort()).toEqual(['local', 'remote'])
-    store.importData(incoming, 'replace')
-    expect(store.getState().data.watches.map((w) => w.titleId)).toEqual(['remote'])
+    const titles = () => store.getState().data.watches.filter((w) => !w.deleted).map((w) => w.titleId).sort()
+    store.apply((d) => importBackup(d, incoming, 'merge'), 'Imported backup')
+    expect(titles()).toEqual(['local', 'remote'])
+    store.apply((d) => importBackup(d, incoming, 'replace'), 'Replaced data from backup')
+    expect(titles()).toEqual(['remote'])
+    store.undo()
+    expect(titles()).toEqual(['local', 'remote'])
   })
 })

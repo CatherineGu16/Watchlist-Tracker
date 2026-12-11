@@ -39,7 +39,7 @@ export function SeasonRow({
   const last = finished.at(-1)
 
   const menu: MenuItem[] = [
-    ...(open ? [{ label: 'Finish season today', onSelect: () => actions.finishSeason(view, season, open.id) }] : []),
+    ...(open ? [{ label: 'Finish season today', onSelect: () => actions.finishWatch(view, open) }] : []),
     watches.length ? { label: `Watch history (${watches.length})`, onSelect: onHistory } : { label: 'Add a past watch', onSelect: onHistory },
     ...(status === 'watched' && !open ? [{ label: 'Log a rewatch today', onSelect: () => actions.markSeasonWatched(view, season) }] : []),
     ...(status === 'unwatched' ? [{ label: 'Watched, date unknown', onSelect: () => actions.markSeasonsWatchedUndated(view, [season]) }] : []),
@@ -60,8 +60,8 @@ export function SeasonRow({
           status={status}
           color={color}
           locked={locked}
-          // Once it has a date (or is underway) the check is only an indicator; the row opens instead.
-          onToggle={() => (locked || open ? onExpand(true) : actions.toggleSeason(view, season))}
+          // Inside the show's panel, "open the title" means opening this row.
+          onToggle={() => actions.toggle(view, season, () => onExpand(true))}
         />
         <button
           onClick={() => onExpand(!expanded)}

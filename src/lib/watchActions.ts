@@ -7,6 +7,8 @@ export interface EditContext {
   newId: () => string
 }
 
+export type Edit = (data: PrivateData, ctx: EditContext) => PrivateData
+
 export function emptyData(now: string): PrivateData {
   return { schemaVersion: 1, updatedAt: now, watches: [], customTitles: [], customSeasons: [], titleOverrides: {} }
 }
@@ -78,7 +80,7 @@ export function setEpisodes(data: PrivateData, ctx: EditContext, id: string, epi
 
 /**
  * Restores an earlier snapshot as new edits, so undo also wins over the change on other devices:
- * records that differ get the snapshot's version with a fresh updatedAt; records added since are deleted.
+ * records that differ or went missing get the snapshot's version with a fresh updatedAt; records added since are deleted.
  */
 export function revertTo(current: PrivateData, snapshot: PrivateData, ctx: EditContext): PrivateData {
   return {
@@ -96,11 +98,15 @@ export function revertTo(current: PrivateData, snapshot: PrivateData, ctx: EditC
 
 function revertRecords<T extends { id: string; updatedAt?: string; deleted?: boolean }>(current: T[], snapshot: T[], now: string): T[] {
   const before = new Map(snapshot.map((x) => [x.id, x]))
-  return current.map((x) => {
+  const ids = new Set(current.map((x) => x.id))
+  const reverted = current.map((x) => {
     const old = before.get(x.id)
     if (!old) return x.deleted ? x : { ...x, deleted: true, updatedAt: now }
     return JSON.stringify(old) === JSON.stringify(x) ? x : { ...old, updatedAt: now }
   })
+  // Records the edit dropped outright (a Replace import) come back too.
+  const dropped = snapshot.filter((x) => !ids.has(x.id)).map((x) => ({ ...x, updatedAt: now }))
+  return [...reverted, ...dropped]
 }
 
 /** Puts every group back where the catalog recommends. */

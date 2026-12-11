@@ -143,6 +143,15 @@ test.describe('imported history', () => {
   })
 })
 
+test('an import can be undone from its confirmation', async ({ page }) => {
+  await box(page, 'Iron Man').click()
+  await importBackup(page, 'regression-backup.json', "Replace this device's data")
+  await expect(box(page, 'Werewolf by Night')).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+  await expect(box(page, 'Iron Man')).toHaveAttribute('aria-checked', 'true')
+  await expect(box(page, 'Werewolf by Night')).toHaveAttribute('aria-checked', 'false')
+})
+
 test.describe('settings', () => {
   test('a file that is not a backup is refused with a reason', async ({ page }) => {
     await openSettings(page)

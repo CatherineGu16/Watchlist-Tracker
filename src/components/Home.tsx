@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import type { TitleView } from '../lib/catalogView.ts'
-import { todayIso } from '../lib/partialDate.ts'
 import { formatDate, formatWatch } from '../ui/format.ts'
 import { continueWatching, recentlyWatched, upNext, type HomeItem } from '../ui/home.ts'
 import { sagaColor } from '../ui/sagas.ts'
@@ -136,11 +135,7 @@ function WatchButtons({ item, actions, size }: { item: HomeItem; actions: Action
         </button>
       )}
       <button
-        onClick={() =>
-          season
-            ? actions.finishSeason(view, season, watch.id)
-            : actions.updateWatch(watch.id, { endDate: todayIso(), episodesWatched: null }, `Finished ${view.title.title}`)
-        }
+        onClick={() => actions.finishWatch(view, watch)}
         aria-label={`Finish ${name} today`}
         className={`${base} ${atEnd ? 'bg-primary text-on-primary hover:brightness-110' : 'bg-raised text-muted hover:bg-line hover:text-fg'}`}
       >

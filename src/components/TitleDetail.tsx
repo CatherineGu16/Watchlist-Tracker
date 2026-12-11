@@ -428,7 +428,7 @@ function SeriesBody({
             </button>
           )}
           <button
-            onClick={() => actions.finishSeason(view, current, openWatch.id)}
+            onClick={() => actions.finishWatch(view, openWatch)}
             aria-label={`Finish ${title.title} ${current.label} today`}
             className={`min-h-11 rounded-lg px-4 font-bold ${count !== null && done >= count ? 'bg-primary text-on-primary' : 'bg-raised hover:bg-line'}`}
           >

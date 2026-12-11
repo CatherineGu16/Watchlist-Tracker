@@ -20,6 +20,11 @@ export function mergeData(a: PrivateData, b: PrivateData): PrivateData {
   }
 }
 
+/** Import: merge keeps edits from both; replace swaps in the file as-is. */
+export function importBackup(data: PrivateData, incoming: PrivateData, mode: 'merge' | 'replace'): PrivateData {
+  return mode === 'merge' ? mergeData(data, incoming) : incoming
+}
+
 function newerPlacement(a: PrivateData, b: PrivateData): Pick<PrivateData, 'groupPlacement'> {
   const [x, y] = [a.groupPlacement, b.groupPlacement]
   const pick = !x ? y : !y ? x : y.updatedAt > x.updatedAt ? y : x

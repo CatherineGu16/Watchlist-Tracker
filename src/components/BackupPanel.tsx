@@ -3,10 +3,10 @@ import { downloadBackup, readBackup } from '../lib/backupFile.ts'
 import type { PrivateData } from '../lib/types.ts'
 import { useStore } from '../store/StoreContext.tsx'
 import { useWatchlistState } from '../store/useWatchlist.ts'
+import type { useActions } from '../ui/useActions.ts'
 
-export function BackupPanel() {
-  const store = useStore()
-  const { data } = useWatchlistState(store)
+export function BackupPanel({ actions }: { actions: ReturnType<typeof useActions> }) {
+  const { data } = useWatchlistState(useStore())
   const input = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<{ name: string; data: PrivateData } | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
@@ -27,7 +27,7 @@ export function BackupPanel() {
 
   function confirm(mode: 'merge' | 'replace') {
     if (!pending) return
-    store.importData(pending.data, mode)
+    actions.importBackup(pending.data, mode)
     setMessage({ tone: 'ok', text: `Imported ${live(pending.data)} watches from ${pending.name}.` })
     setPending(null)
   }

@@ -98,7 +98,7 @@ function Shell({ store }: { store: WatchlistStore }) {
   const filterValues: FilterValues = { sagas: query.sagas, phase: query.phase, status: query.status }
   const countFor = (f: FilterValues) => filterEntries(entries, { ...query, ...f }).length
   const toggleEntry = useCallback(
-    (e: ListEntry) => (e.season ? actions.toggleSeason(e.view, e.season) : actions.toggleMovie(e.view)),
+    (e: ListEntry) => actions.toggle(e.view, e.season),
     [actions],
   )
 
