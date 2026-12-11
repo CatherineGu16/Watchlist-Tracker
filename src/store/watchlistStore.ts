@@ -1,5 +1,6 @@
+import { emptyData, revertTo } from '../lib/privateData.ts'
 import type { PrivateData } from '../lib/types.ts'
-import { emptyData, revertTo, type Edit, type EditContext } from '../lib/watchActions.ts'
+import type { Edit, EditContext } from '../lib/watchActions.ts'
 import type { StorageBackend } from './storage.ts'
 
 export interface WatchlistState {

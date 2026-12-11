@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildTitleViews } from '../lib/catalogView.ts'
+import { emptyData } from '../lib/privateData.ts'
 import type { Catalog, Title } from '../lib/types.ts'
-import { checkOff, emptyData, logWatch, startSeason, type EditContext } from '../lib/watchActions.ts'
+import { checkOff, logWatch, startSeason, type EditContext } from '../lib/watchActions.ts'
 import { continueWatching, recentlyWatched, upNext } from './home.ts'
 import { parseHash, toHash } from './route.ts'
 

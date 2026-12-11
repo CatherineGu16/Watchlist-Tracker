@@ -1,5 +1,4 @@
-import { mergeData } from '../lib/privateData.ts'
-import type { PrivateData } from '../lib/types.ts'
+import { mergeData, sameContent } from '../lib/privateData.ts'
 import type { WatchlistStore } from '../store/watchlistStore.ts'
 import { SyncError, type RemoteApi, type SyncErrorKind, type SyncTarget } from './github.ts'
 
@@ -54,22 +53,6 @@ export function localStorageMeta(key = 'watchlist.sync.v1'): MetaStore {
       }
     },
   }
-}
-
-/** Content equality, ignoring order and the top-level timestamp. Covers every synced field. */
-export function sameContent(a: PrivateData, b: PrivateData): boolean {
-  const canon = (d: PrivateData) =>
-    JSON.stringify({
-      w: [...d.watches].sort((x, y) => x.id.localeCompare(y.id)),
-      t: [...d.customTitles].sort((x, y) => x.id.localeCompare(y.id)),
-      s: [...d.customSeasons].sort((x, y) => x.id.localeCompare(y.id)),
-      o: Object.fromEntries(Object.entries(d.titleOverrides).sort(([x], [y]) => x.localeCompare(y))),
-      // Its updatedAt is compared too: it decides which device's choice wins the next merge.
-      g: d.groupPlacement
-        ? { u: d.groupPlacement.updatedAt, v: Object.fromEntries(Object.entries(d.groupPlacement.values).sort(([x], [y]) => x.localeCompare(y))) }
-        : null,
-    })
-  return canon(a) === canon(b)
 }
 
 export interface SyncEngine {

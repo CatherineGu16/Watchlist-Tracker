@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildTitleViews } from './catalogView.ts'
-import { mergeData, parsePrivateData } from './privateData.ts'
+import { emptyData, mergeData, parsePrivateData, revertTo } from './privateData.ts'
 import type { Catalog, Title } from './types.ts'
-import { emptyData, resetGroupPlacement, revertTo, setGroupPlacement, type EditContext } from './watchActions.ts'
+import { resetGroupPlacement, setGroupPlacement, type EditContext } from './watchActions.ts'
 
 const t = (id: string, over: Partial<Title>): Title => ({
   id, title: id, type: 'movie', releaseDate: '2000-07-14', universe: 'other', saga: 'X-Men',

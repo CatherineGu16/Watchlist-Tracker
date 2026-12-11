@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { emptyData, revertTo } from './privateData.ts'
 import {
   checkOff,
   deleteWatch,
-  emptyData,
   finishWatch,
   logWatch,
-  revertTo,
   setEpisodes,
   startSeason,
   updateWatch,

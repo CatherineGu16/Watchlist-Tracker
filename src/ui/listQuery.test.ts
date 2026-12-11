@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildTitleViews } from '../lib/catalogView.ts'
+import { emptyData } from '../lib/privateData.ts'
 import type { Catalog, Title } from '../lib/types.ts'
-import { checkOff, emptyData } from '../lib/watchActions.ts'
+import { checkOff } from '../lib/watchActions.ts'
 import { DEFAULT_QUERY, filterEntries, reviveQuery, groupEntries, normalize, sortableTitle, sortEntries, toEntries, type ListEntry, type ListQuery } from './listQuery.ts'
 
 const t = (id: string, over: Partial<Title>): Title => ({

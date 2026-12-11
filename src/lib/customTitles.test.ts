@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { buildTitleViews } from './catalogView.ts'
 import { addCustomTitle, addSeason, deleteCustomSeason, deleteCustomTitle, newCustomTitleId, updateCustomSeason, updateCustomTitle, type TitleInput } from './customTitles.ts'
-import { mergeData, parsePrivateData } from './privateData.ts'
+import { emptyData, mergeData, parsePrivateData, revertTo } from './privateData.ts'
 import type { Catalog, Title } from './types.ts'
-import { checkOff, emptyData, revertTo, type EditContext } from './watchActions.ts'
+import { checkOff, type EditContext } from './watchActions.ts'
 
 let tick = 0
 const ctx = (): EditContext => {

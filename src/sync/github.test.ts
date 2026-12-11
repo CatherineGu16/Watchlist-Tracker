@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyData } from '../lib/watchActions.ts'
+import { emptyData } from '../lib/privateData.ts'
 import { decodeBase64, encodeBase64, githubApi, type SyncTarget } from './github.ts'
 
 const T: SyncTarget = { owner: 'me', repo: 'watchlist-data', path: 'watchlist.json', token: 'tkn' }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { buildTitleViews } from './catalogView.ts'
 import { checkOffDecision } from './checkOff.ts'
+import { emptyData } from './privateData.ts'
 import type { Catalog, PrivateData } from './types.ts'
-import { checkOff, emptyData, logWatch, startSeason, type EditContext } from './watchActions.ts'
+import { checkOff, logWatch, startSeason, type EditContext } from './watchActions.ts'
 
 const TODAY = '2026-10-16'
 const catalog: Catalog = {

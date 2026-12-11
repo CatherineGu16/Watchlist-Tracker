@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildTitleViews } from './catalogView.ts'
+import { emptyData } from './privateData.ts'
 import type { Catalog, Title } from './types.ts'
-import { checkOff, emptyData, startSeason } from './watchActions.ts'
+import { checkOff, startSeason } from './watchActions.ts'
 
 const t = (id: string, over: Partial<Title> = {}): Title => ({
   id,

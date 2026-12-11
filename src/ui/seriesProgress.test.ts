@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildTitleViews } from '../lib/catalogView.ts'
+import { emptyData } from '../lib/privateData.ts'
 import type { Catalog, PrivateData } from '../lib/types.ts'
-import { checkOff, emptyData, logWatch, setEpisodes, startSeason, type EditContext } from '../lib/watchActions.ts'
+import { checkOff, logWatch, setEpisodes, startSeason, type EditContext } from '../lib/watchActions.ts'
 import { seriesNote } from './seriesProgress.ts'
 
 const TODAY = '2026-10-16'
