@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import type { TitleView } from '../lib/catalogView.ts'
 import { todayIso } from '../lib/partialDate.ts'
-import { hasDatedWatch, isOpen } from '../lib/status.ts'
+import { progressOf } from '../lib/watchProgress.ts'
 import { formatCountdown, formatDate, plural } from '../ui/format.ts'
 import type { ListEntry } from '../ui/listQuery.ts'
 import { sagaColor } from '../ui/sagas.ts'
@@ -75,7 +75,7 @@ function SeasonRow({
   const { view, status } = entry
   const season = entry.season!
   const { title } = view
-  const open = view.watches.find((w) => w.seasonId === season.id && isOpen(w))
+  const { open, locked } = progressOf(view, season)
   const phase = season.phase ?? title.phase
 
   return (
@@ -84,7 +84,7 @@ function SeasonRow({
         label={`${title.title} ${season.label} watched`}
         status={status}
         color={sagaColor(title.saga)}
-        locked={hasDatedWatch(view.watches.filter((w) => w.seasonId === season.id))}
+        locked={locked}
         onToggle={() => onToggle(entry)}
       />
       <button
@@ -126,11 +126,11 @@ function SeasonRow({
 function StatusText({ view, today }: { view: TitleView; today: string }) {
   const { title, summary } = view
   if (summary.status === 'upcoming') {
-    const date = title.type === 'series' ? view.seasons.find((s) => s.premiereDate && s.premiereDate > today)?.premiereDate : title.releaseDate
+    const date = view.show ? view.show.upcomingSeason?.premiereDate : title.releaseDate
     return <span className="text-fg">{date ? formatCountdown(date, today) : 'Date to be announced'}</span>
   }
   if (title.type === 'series') {
-    const note = seriesNote(view, today)
+    const note = seriesNote(view)
     if (note?.kind === 'watching') {
       const count = note.season.episodeCount
       return (

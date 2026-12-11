@@ -23,6 +23,7 @@ import {
   deleteCustomSeason,
   deleteCustomTitle,
   newCustomTitleId,
+  nextSeasonNumber,
   updateCustomSeason,
   updateCustomTitle,
   type SeasonInput,
@@ -140,8 +141,7 @@ export function useActions(openDetail?: (titleId: string, opts?: OpenDetailOptio
         run(`Deleted ${v.title.title}`, (d, c) => deleteCustomTitle(d, c, v.title.id))
       },
       addSeason(v: TitleView, input: SeasonInput) {
-        const next = Math.max(0, ...v.seasons.map((s) => s.number)) + 1
-        run(`Added Season ${next} to ${v.title.title}`, (d, c) => addSeason(d, c, v.title, catalog.seasons, input))
+        run(`Added Season ${nextSeasonNumber(v.seasons)} to ${v.title.title}`, (d, c) => addSeason(d, c, v.title, catalog.seasons, input))
       },
       updateSeason(v: TitleView, s: Season, input: SeasonInput) {
         run(`Updated ${v.title.title} ${s.label}`, (d, c) => updateCustomSeason(d, c, s.id, input))

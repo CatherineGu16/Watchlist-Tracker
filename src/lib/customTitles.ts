@@ -97,10 +97,15 @@ export function deleteCustomTitle(data: PrivateData, ctx: EditContext, id: strin
   }
 }
 
+/** The number a season added to the show would get. */
+export function nextSeasonNumber(seasons: Season[]): number {
+  return Math.max(0, ...seasons.map((s) => s.number)) + 1
+}
+
 /** Adds the next season to any show, including catalog shows (e.g. a newly announced season). */
 export function addSeason(data: PrivateData, ctx: EditContext, title: Title, catalogSeasons: Season[], input: SeasonInput): PrivateData {
   if (title.type !== 'series') throw new Error('Only shows have seasons.')
-  const next = Math.max(0, ...liveSeasons(data, title.id, catalogSeasons).map((s) => s.number)) + 1
+  const next = nextSeasonNumber(liveSeasons(data, title.id, catalogSeasons))
   return {
     ...data,
     updatedAt: ctx.now,

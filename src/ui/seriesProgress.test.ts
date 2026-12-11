@@ -21,12 +21,19 @@ const catalog: Catalog = {
   ],
 }
 
+/** Each edit gets a later clock, so "updated most recently" follows the order of edits. */
 const ctx = (): EditContext => {
   let i = 0
-  return { now: '2026-10-16T00:00:00Z', newId: () => `w${++i}` }
+  let tick = 0
+  return {
+    get now() {
+      return `2026-10-16T00:00:${String(++tick).padStart(2, '0')}Z`
+    },
+    newId: () => `w${++i}`,
+  }
 }
 const note = (data: PrivateData) => {
-  const n = seriesNote(buildTitleViews(catalog, data, TODAY)[0], TODAY)
+  const n = seriesNote(buildTitleViews(catalog, data, TODAY)[0])
   return n && { kind: n.kind, season: n.season.number, ...('episodes' in n ? { episodes: n.episodes } : {}) }
 }
 
@@ -40,6 +47,12 @@ describe('seriesNote', () => {
     d = startSeason(d, c, 'dd', 'dd-s2', TODAY)
     d = setEpisodes(d, c, 'w2', 5, 8)
     expect(note(d)).toEqual({ kind: 'watching', season: 2, episodes: 5 })
+  })
+  it('follows the season touched last when two are underway', () => {
+    const c = ctx()
+    let d = startSeason(emptyData(''), c, 'dd', 'dd-s1', TODAY)
+    d = startSeason(d, c, 'dd', 'dd-s2', TODAY)
+    expect(note(d)).toEqual({ kind: 'watching', season: 2, episodes: 0 })
   })
   it('flags a released season after the ones you watched', () => {
     const d = checkOff(emptyData(''), ctx(), 'dd', TODAY, 'dd-s1')

@@ -25,11 +25,15 @@ export function isReleased(date: PartialDate | null, today: PartialDate): boolea
   return date !== null && isOnOrBefore(date, today)
 }
 
+/** The status of one movie, special or season, given only its own watches. */
+export function itemStatus(watches: Watch[], releaseDate: PartialDate | null, today: PartialDate): ItemStatus {
+  if (watches.some(isFinished)) return 'watched'
+  if (watches.some(isOpen)) return 'in-progress'
+  return isReleased(releaseDate, today) ? 'unwatched' : 'upcoming'
+}
+
 export function seasonStatus(season: Season, watches: Watch[], today: PartialDate): ItemStatus {
-  const mine = watches.filter((w) => w.seasonId === season.id)
-  if (mine.some(isFinished)) return 'watched'
-  if (mine.some(isOpen)) return 'in-progress'
-  return isReleased(season.premiereDate, today) ? 'unwatched' : 'upcoming'
+  return itemStatus(watches.filter((w) => w.seasonId === season.id), season.premiereDate, today)
 }
 
 export interface TitleSummary {
@@ -50,24 +54,13 @@ export function summarizeTitle(
   today: PartialDate,
 ): TitleSummary {
   const mine = watches.filter((w) => w.titleId === title.id && !w.deleted)
-  const dates = mine
-    .map((w) => w.endDate ?? w.startDate)
-    .filter((d): d is PartialDate => d !== null)
-    .sort(comparePartialDates)
+  const dates = watchDates(mine)
   const firstWatched = dates[0] ?? null
   const lastWatched = dates.at(-1) ?? null
 
   if (title.type !== 'series') {
-    const finished = mine.filter(isFinished).length
-    const status: ItemStatus =
-      finished > 0
-        ? 'watched'
-        : mine.some(isOpen)
-          ? 'in-progress'
-          : isReleased(title.releaseDate, today)
-            ? 'unwatched'
-            : 'upcoming'
-    return { status, seasonsDone: 0, seasonsReleased: 0, watchCount: finished, firstWatched, lastWatched }
+    const status = itemStatus(mine, title.releaseDate, today)
+    return { status, seasonsDone: 0, seasonsReleased: 0, watchCount: mine.filter(isFinished).length, firstWatched, lastWatched }
   }
 
   const mySeasons = seasons.filter((s) => s.titleId === title.id)
@@ -86,6 +79,14 @@ export function summarizeTitle(
   else status = 'unwatched'
 
   return { status, seasonsDone, seasonsReleased: released.length, watchCount, firstWatched, lastWatched }
+}
+
+/** Each watch's end date, or its start date while open, oldest first. Undated watches have none. */
+export function watchDates(watches: Watch[]): PartialDate[] {
+  return watches
+    .map((w) => w.endDate ?? w.startDate)
+    .filter((d): d is PartialDate => d !== null)
+    .sort(comparePartialDates)
 }
 
 /** Oldest first; a watch with no dates sorts first since it's usually the earliest viewing. */

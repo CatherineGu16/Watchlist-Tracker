@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { TitleView } from '../lib/catalogView.ts'
 import { todayIso } from '../lib/partialDate.ts'
-import { compareWatches } from '../lib/status.ts'
 import type { Season } from '../lib/types.ts'
+import { progressOf } from '../lib/watchProgress.ts'
 import { plural } from '../ui/format.ts'
 import type { useActions } from '../ui/useActions.ts'
 import { WatchEditor, WatchItem } from './WatchItem.tsx'
@@ -30,7 +30,7 @@ export function WatchHistory({
   const [adding, setAdding] = useState(startAdding)
   const name = season ? `${view.title.title} ${season.label}` : view.title.title
   const kind = season ? 'range' : 'single'
-  const watches = view.watches.filter((w) => w.seasonId === (season?.id ?? null)).sort(compareWatches)
+  const { watches } = progressOf(view, season)
   const today = todayIso()
 
   return (
@@ -96,7 +96,7 @@ export function WatchList({
 }) {
   const name = season ? `${view.title.title} ${season.label}` : view.title.title
   const kind = season ? 'range' : 'single'
-  const watches = view.watches.filter((w) => w.seasonId === (season?.id ?? null)).sort(compareWatches)
+  const { watches } = progressOf(view, season)
   if (!watches.length) return null
   return (
     <ul className={`divide-y divide-line ${className}`}>

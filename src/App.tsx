@@ -28,7 +28,6 @@ import {
   type ListQuery,
 } from './ui/listQuery.ts'
 import { useActions, type OpenDetailOptions } from './ui/useActions.ts'
-import { todayIso } from './lib/partialDate.ts'
 import { usePersistentState } from './ui/usePersistentState.ts'
 import { useRoute } from './ui/route.ts'
 
@@ -77,9 +76,8 @@ function Shell({ store }: { store: WatchlistStore }) {
   }, [route.page])
 
   const deferred = useDeferredValue(query)
-  const today = todayIso()
   // "Release by season" turns each show into one row per season.
-  const entries = useMemo(() => toEntries(views, deferred.sort === 'release-seasons', today), [views, deferred.sort, today])
+  const entries = useMemo(() => toEntries(views, deferred.sort === 'release-seasons'), [views, deferred.sort])
   const filtered = useMemo(() => filterEntries(entries, deferred), [entries, deferred])
   const groups = useMemo(() => groupEntries(sortEntries(filtered, deferred.sort), deferred.sort), [filtered, deferred.sort])
   const sagas = useMemo(() => sagasIn(views, query.universe), [views, query.universe])

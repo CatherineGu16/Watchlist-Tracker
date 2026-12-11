@@ -1,5 +1,6 @@
 import type { TitleView } from '../lib/catalogView.ts'
-import { hasDatedWatch, type ItemStatus } from '../lib/status.ts'
+import type { ItemStatus } from '../lib/status.ts'
+import { progressOf } from '../lib/watchProgress.ts'
 import { sagaColor } from '../ui/sagas.ts'
 
 /**
@@ -40,7 +41,7 @@ export function CheckButton({ view, onToggle, onOpen }: { view: TitleView; onTog
       label={`${title.title} watched`}
       status={summary.status}
       color={color}
-      locked={hasDatedWatch(view.watches.filter((w) => w.seasonId === null))}
+      locked={progressOf(view, null).locked}
       onToggle={onToggle}
     />
   )

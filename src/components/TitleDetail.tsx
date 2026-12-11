@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { TitleView } from '../lib/catalogView.ts'
 import { todayIso } from '../lib/partialDate.ts'
-import type { SeasonInput } from '../lib/customTitles.ts'
-import { compareWatches, isFinished, isOpen, isReleased, seasonStatus } from '../lib/status.ts'
-import type { Season, Watch } from '../lib/types.ts'
+import { nextSeasonNumber, type SeasonInput } from '../lib/customTitles.ts'
+import { isReleased } from '../lib/status.ts'
+import type { Season } from '../lib/types.ts'
+import { progressOf, type ShowProgress } from '../lib/watchProgress.ts'
 import { formatCountdown, formatDate, formatRuntime, formatWatch, plural } from '../ui/format.ts'
 import { sagaColor } from '../ui/sagas.ts'
 import type { useActions } from '../ui/useActions.ts'
@@ -64,8 +65,8 @@ function DetailBody({
   onEditTitle: (v: TitleView) => void
 }) {
   const [sub, setSub] = useState<Subview | null>(() => {
-    if (!editLatest || view.title.type === 'series') return null
-    const latest = [...view.watches].sort(compareWatches).at(-1)
+    if (!editLatest || view.show) return null
+    const latest = progressOf(view, null).watches.at(-1)
     return latest ? { kind: 'history', seasonId: null, editId: latest.id } : null
   })
   const back = () => setSub(null)
@@ -128,9 +129,10 @@ function DetailBody({
           {view.title.overview && <Synopsis text={view.title.overview} />}
         </div>
       )}
-      {view.title.type === 'series' ? (
+      {view.show ? (
         <SeriesBody
           view={view}
+          show={view.show}
           actions={actions}
           extraItems={titleItems}
           onHistory={(seasonId) => setSub({ kind: 'history', seasonId })}
@@ -189,7 +191,7 @@ function Synopsis({ text }: { text: string }) {
 /** Add the next season to a show, or edit / delete one you added. */
 function SeasonEditor({ view, season, actions, onDone }: { view: TitleView; season: Season | null; actions: Actions; onDone: () => void }) {
   const [value, setValue] = useState<SeasonInput>({ episodeCount: season?.episodeCount ?? null, premiereDate: season?.premiereDate ?? null })
-  const next = Math.max(0, ...view.seasons.map((s) => s.number)) + 1
+  const next = nextSeasonNumber(view.seasons)
   return (
     <section className="mt-1" aria-label={season ? `Edit ${season.label}` : 'Add a season'}>
       <button onClick={onDone} className="-ml-2 inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm font-bold text-muted hover:text-fg">
@@ -281,7 +283,7 @@ function MovieBody({
   extraItems: MenuItem[]
 }) {
   const today = todayIso()
-  const finished = view.watches.filter(isFinished).sort(compareWatches)
+  const { finished } = progressOf(view, null)
   const last = finished.at(-1)
   const menu: MenuItem[] = [
     view.watches.length ? { label: `Watch history (${view.watches.length})`, onSelect: onHistory } : { label: 'Add a past watch', onSelect: onHistory },
@@ -328,12 +330,14 @@ function MovieBody({
 
 function SeriesBody({
   view,
+  show,
   actions,
   onHistory,
   onEditSeason,
   extraItems,
 }: {
   view: TitleView
+  show: ShowProgress
   actions: Actions
   onHistory: (seasonId: string) => void
   onEditSeason: (seasonId: string) => void
@@ -342,17 +346,14 @@ function SeriesBody({
   const today = todayIso()
   const { summary, title } = view
   const color = sagaColor(title.saga)
-  const statusOf = (s: Season) => seasonStatus(s, view.watches, today)
-  const remaining = view.seasons.filter((s) => isReleased(s.premiereDate, today) && statusOf(s) === 'unwatched')
-  // With two seasons underway (one dropped halfway, say), the summary follows the one touched last,
-  // as Home's spotlight does, and mentions the other.
-  const seasonOfWatch = (w: Watch) => view.seasons.find((s) => s.id === w.seasonId) ?? null
-  const openWatches = view.watches.filter(isOpen).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-  const openWatch = openWatches[0]
-  const current = openWatch ? seasonOfWatch(openWatch) : null
-  const alsoOpen = openWatches.slice(1).map(seasonOfWatch).filter((s): s is Season => s !== null)
-  const nextSeason = current ? null : (remaining[0] ?? null)
-  const nextOut = view.seasons.find((s) => statusOf(s) === 'upcoming')
+  const remaining = show.seasons.filter((p) => p.status === 'unwatched').map((p) => p.season)
+  // With two seasons underway (one dropped halfway, say), the summary follows the one touched last
+  // and mentions the other.
+  const current = show.current?.season ?? null
+  const openWatch = show.current?.open ?? null
+  const alsoOpen = show.alsoOpen.map((p) => p.season)
+  const nextSeason = current ? null : show.nextSeason
+  const nextOut = show.upcomingSeason
 
   // The season you're watching starts open; one you start from here opens too.
   const currentId = current?.id ?? null
@@ -376,8 +377,8 @@ function SeriesBody({
   ]
 
   const seasonsLine = `${summary.seasonsDone} of ${plural(summary.seasonsReleased, 'season')} watched`
-  const count = current?.episodeCount ?? null
-  const done = openWatch?.episodesWatched ?? 0
+  const count = show.current?.episodeCount ?? null
+  const done = show.current?.episodesDone ?? 0
   const pct = current && count ? done / count : summary.seasonsReleased ? summary.seasonsDone / summary.seasonsReleased : 0
 
   return (

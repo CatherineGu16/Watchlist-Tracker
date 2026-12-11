@@ -1,6 +1,6 @@
 import type { TitleView } from '../lib/catalogView.ts'
 import { comparePartialDates } from '../lib/partialDate.ts'
-import { compareWatches, isFinished, seasonStatus, type ItemStatus } from '../lib/status.ts'
+import type { ItemStatus } from '../lib/status.ts'
 import type { PartialDate, Season, TitleType, Universe } from '../lib/types.ts'
 import { currentSagaName } from '../lib/sagaNames.ts'
 import { sagaRank } from './sagas.ts'
@@ -56,25 +56,21 @@ export interface ListGroup {
   watched: number
 }
 
-export function toEntries(views: TitleView[], bySeason: boolean, today: PartialDate): ListEntry[] {
+export function toEntries(views: TitleView[], bySeason: boolean): ListEntry[] {
   return views.flatMap((view): ListEntry[] => {
-    if (!bySeason || view.title.type !== 'series' || view.seasons.length === 0) {
+    if (!bySeason || !view.show || view.seasons.length === 0) {
       const { status, lastWatched, watchCount } = view.summary
       return [{ key: view.title.id, view, season: null, releaseDate: view.title.releaseDate, status, lastWatched, watchCount }]
     }
-    return view.seasons.map((season) => {
-      const mine = view.watches.filter((w) => w.seasonId === season.id).sort(compareWatches)
-      const dated = mine.map((w) => w.endDate ?? w.startDate).filter((d): d is PartialDate => d !== null).sort(comparePartialDates)
-      return {
-        key: season.id,
-        view,
-        season,
-        releaseDate: season.premiereDate,
-        status: seasonStatus(season, mine, today),
-        lastWatched: dated.at(-1) ?? null,
-        watchCount: mine.filter(isFinished).length,
-      }
-    })
+    return view.show.seasons.map(({ season, status, lastWatched, finished }) => ({
+      key: season.id,
+      view,
+      season,
+      releaseDate: season.premiereDate,
+      status,
+      lastWatched,
+      watchCount: finished.length,
+    }))
   })
 }
 

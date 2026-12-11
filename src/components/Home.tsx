@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { TitleView } from '../lib/catalogView.ts'
 import { todayIso } from '../lib/partialDate.ts'
-import { isFinished } from '../lib/status.ts'
 import { formatDate, formatWatch } from '../ui/format.ts'
 import { continueWatching, recentlyWatched, upNext, type HomeItem } from '../ui/home.ts'
 import { sagaColor } from '../ui/sagas.ts'
@@ -121,10 +120,8 @@ function PosterProgress({ name, done, count, color }: { name: string; done: numb
 
 /** One more episode, or finish it today: the two things you do with something in progress. */
 function WatchButtons({ item, actions, size }: { item: HomeItem; actions: Actions; size: 'large' | 'small' }) {
-  const { view, season, watch } = item
-  const count = season?.episodeCount ?? null
-  const done = watch.episodesWatched ?? 0
-  const atEnd = count !== null && done >= count
+  const { view, season, watch, progress } = item
+  const { episodeCount: count, episodesDone: done, atEnd } = progress
   const name = nameOf(item)
   const base = size === 'large' ? 'min-h-11 rounded-lg px-4 font-bold' : 'min-h-9 rounded-lg px-2.5 text-xs font-bold'
   return (
@@ -155,10 +152,9 @@ function WatchButtons({ item, actions, size }: { item: HomeItem; actions: Action
 
 /** The show you touched last, large, with its poster. */
 function Spotlight({ item, actions, onOpen }: { item: HomeItem; actions: Actions; onOpen: (id: string) => void }) {
-  const { view, season, watch } = item
+  const { view, season, watch, progress } = item
   const { title } = view
-  const count = season?.episodeCount ?? null
-  const done = watch.episodesWatched ?? 0
+  const { episodeCount: count, episodesDone: done } = progress
   const color = sagaColor(title.saga)
 
   return (
@@ -208,9 +204,8 @@ function Spotlight({ item, actions, onOpen }: { item: HomeItem; actions: Actions
 }
 
 function WatchingCard({ item, actions, onOpen }: { item: HomeItem; actions: Actions; onOpen: (id: string) => void }) {
-  const { view, season, watch } = item
-  const count = season?.episodeCount ?? null
-  const done = watch.episodesWatched ?? 0
+  const { view, season, watch, progress } = item
+  const { episodeCount: count, episodesDone: done } = progress
   return (
     <li className={ITEM}>
       <button onClick={() => onOpen(view.title.id)} className="group block w-full text-left">
@@ -227,8 +222,8 @@ function WatchingCard({ item, actions, onOpen }: { item: HomeItem; actions: Acti
 }
 
 function RecentCard({ item, onOpen }: { item: HomeItem; onOpen: (id: string) => void }) {
-  const { view, season, watch } = item
-  const times = view.watches.filter((w) => w.seasonId === (season?.id ?? null) && isFinished(w)).length
+  const { view, season, watch, progress } = item
+  const times = progress.finished.length
   return (
     <li className={ITEM}>
       <button onClick={() => onOpen(view.title.id)} className="group block w-full text-left">

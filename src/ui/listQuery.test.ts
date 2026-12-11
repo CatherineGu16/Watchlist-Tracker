@@ -40,7 +40,7 @@ const ctx = { now: '2026-10-16T00:00:00Z', newId: (() => { let i = 0; return () 
 let data = checkOff(emptyData(ctx.now), ctx, 'iron-man', '2018-06-19')
 data = checkOff(data, ctx, 'the-avengers', '2019-06-19')
 const views = buildTitleViews(catalog, data, '2026-10-16')
-const entries = toEntries(views, false, '2026-10-16')
+const entries = toEntries(views, false)
 const q = (over: Partial<ListQuery>) => ({ ...DEFAULT_QUERY, ...over })
 const ids = (es: ListEntry[]) => es.map((e) => e.key)
 
@@ -114,7 +114,7 @@ describe('release order, by season', () => {
   const v = buildTitleViews(shows, watched, '2026-10-16')
 
   it('interleaves seasons with each other and with movies by premiere date', () => {
-    const sorted = sortEntries(toEntries(v, true, '2026-10-16'), 'release-seasons')
+    const sorted = sortEntries(toEntries(v, true), 'release-seasons')
     expect(sorted.map((e) => e.key)).toEqual(['dd-s1', 'aou', 'jj-s1', 'dd-s2', 'jj-s2', 'dd-s3'])
     expect(groupEntries(sorted, 'release-seasons').map((g) => [g.label, g.items.length, g.watched])).toEqual([
       ['2015', 3, 1],
@@ -124,13 +124,13 @@ describe('release order, by season', () => {
   })
 
   it('gives each season its own status, so filters work per season', () => {
-    const e = toEntries(v, true, '2026-10-16')
+    const e = toEntries(v, true)
     expect(ids(filterEntries(e, q({ status: 'watched' })))).toEqual(['dd-s1'])
     expect(ids(filterEntries(e, q({ type: 'series', status: 'unwatched' }))).sort()).toEqual(['dd-s2', 'dd-s3', 'jj-s1', 'jj-s2'])
   })
 
   it('other sorts keep one row per show', () => {
-    expect(toEntries(v, false, '2026-10-16').map((e) => e.key).sort()).toEqual(['aou', 'dd', 'jj'])
+    expect(toEntries(v, false).map((e) => e.key).sort()).toEqual(['aou', 'dd', 'jj'])
   })
 })
 

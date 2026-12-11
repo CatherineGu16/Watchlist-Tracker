@@ -1,7 +1,7 @@
 import type { TitleView } from '../lib/catalogView.ts'
 import { todayIso } from '../lib/partialDate.ts'
-import { compareWatches, hasDatedWatch, isFinished, isOpen, seasonStatus } from '../lib/status.ts'
 import type { Season } from '../lib/types.ts'
+import { progressOf } from '../lib/watchProgress.ts'
 import { formatCountdown, formatDate, formatRuntime, formatWatch, plural } from '../ui/format.ts'
 import { sagaColor } from '../ui/sagas.ts'
 import type { useActions } from '../ui/useActions.ts'
@@ -35,15 +35,8 @@ export function SeasonRow({
   const today = todayIso()
   const { title } = view
   const color = sagaColor(title.saga)
-  const watches = view.watches.filter((w) => w.seasonId === season.id).sort(compareWatches)
-  const status = seasonStatus(season, watches, today)
-  const open = watches.find(isOpen)
-  const finished = watches.filter(isFinished)
+  const { watches, status, open, finished, locked, episodesDone: done, episodeCount: count, atEnd } = progressOf(view, season)
   const last = finished.at(-1)
-  const done = open?.episodesWatched ?? 0
-  const count = season.episodeCount
-  const atEnd = open && count !== null && done >= count
-  const locked = hasDatedWatch(watches)
 
   const menu: MenuItem[] = [
     ...(open ? [{ label: 'Finish season today', onSelect: () => actions.finishSeason(view, season, open.id) }] : []),
@@ -124,7 +117,7 @@ export function SeasonRow({
               </span>
               <button
                 onClick={() => actions.setEpisodes(open.id, done + 1, count)}
-                disabled={Boolean(atEnd)}
+                disabled={atEnd}
                 aria-label="One more episode"
                 className="grid size-9 place-items-center rounded-lg bg-raised text-xl font-bold hover:bg-line disabled:opacity-40"
               >

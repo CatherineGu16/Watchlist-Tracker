@@ -1,6 +1,5 @@
 import type { TitleView } from '../lib/catalogView.ts'
-import { isReleased, isOpen, seasonStatus } from '../lib/status.ts'
-import type { PartialDate, Season } from '../lib/types.ts'
+import type { Season } from '../lib/types.ts'
 
 export type SeriesNote =
   | { kind: 'watching'; season: Season; episodes: number | null }
@@ -12,24 +11,15 @@ export type SeriesNote =
  * The one thing worth saying about a show in the list, in priority order: the season you're in
  * the middle of, a season that came out after you caught up, or the next announced season.
  */
-export function seriesNote(view: TitleView, today: PartialDate): SeriesNote {
-  if (view.title.type !== 'series') return null
-  const open = view.watches.find(isOpen)
-  if (open) {
-    const season = view.seasons.find((s) => s.id === open.seasonId)
-    if (season) return { kind: 'watching', season, episodes: open.episodesWatched }
-  }
-  const released = view.seasons.filter((s) => isReleased(s.premiereDate, today))
-  const watchedAny = released.some((s) => seasonStatus(s, view.watches, today) === 'watched')
-  if (watchedAny) {
-    // Behind on a season released after ones you've seen.
-    const lastWatched = Math.max(...released.filter((s) => seasonStatus(s, view.watches, today) === 'watched').map((s) => s.number))
-    const newer = released.find((s) => s.number > lastWatched && seasonStatus(s, view.watches, today) === 'unwatched')
-    if (newer) return { kind: 'new-season', season: newer }
-  }
-  if (view.summary.status === 'watched' || released.length === 0) {
-    const next = view.seasons.find((s) => !isReleased(s.premiereDate, today))
-    if (next) return { kind: 'next-season', season: next }
+export function seriesNote(view: TitleView): SeriesNote {
+  const { show } = view
+  if (!show) return null
+  if (show.current) return { kind: 'watching', season: show.current.season, episodes: show.current.open?.episodesWatched ?? null }
+  // Behind on a season released after ones you've seen.
+  const watchedAny = show.seasons.some((p) => p.status === 'watched')
+  if (watchedAny && show.nextSeason) return { kind: 'new-season', season: show.nextSeason }
+  if ((view.summary.status === 'watched' || view.summary.seasonsReleased === 0) && show.upcomingSeason) {
+    return { kind: 'next-season', season: show.upcomingSeason }
   }
   return null
 }

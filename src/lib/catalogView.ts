@@ -1,12 +1,17 @@
 import { currentSagaName } from './sagaNames.ts'
 import { summarizeTitle, type TitleSummary } from './status.ts'
 import type { Catalog, PartialDate, PrivateData, Season, Title, Watch } from './types.ts'
+import { showProgress, watchProgress, type ShowProgress, type WatchProgress } from './watchProgress.ts'
 
 export interface TitleView {
   title: Title
   seasons: Season[]
   watches: Watch[]
   summary: TitleSummary
+  /** One record for a movie or special; one per season, in order, for a show. */
+  progress: WatchProgress[]
+  /** Shows only. */
+  show: ShowProgress | null
 }
 
 /** Public catalog + your custom titles and overrides + your watches → what the screen shows. */
@@ -27,7 +32,13 @@ export function buildTitleViews(catalog: Catalog, data: PrivateData, today: Part
   return titles.map((title) => {
     const mySeasons = (seasonsBy.get(title.id) ?? []).sort((a, b) => a.number - b.number)
     const myWatches = watchesBy.get(title.id) ?? []
-    return { title, seasons: mySeasons, watches: myWatches, summary: summarizeTitle(title, mySeasons, myWatches, today) }
+    const summary = summarizeTitle(title, mySeasons, myWatches, today)
+    if (title.type !== 'series') {
+      const progress = [watchProgress(myWatches, null, title.releaseDate, today)]
+      return { title, seasons: mySeasons, watches: myWatches, summary, progress, show: null }
+    }
+    const seasonsProgress = mySeasons.map((s) => watchProgress(myWatches.filter((w) => w.seasonId === s.id), s, s.premiereDate, today))
+    return { title, seasons: mySeasons, watches: myWatches, summary, progress: seasonsProgress, show: showProgress(seasonsProgress, today) }
   })
 }
 
