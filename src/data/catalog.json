@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-11T00:40:22.047Z",
+  "generatedAt": "2026-12-02T12:59:47.437Z",
   "titles": [
     {
       "id": "the-punisher-1989",
@@ -14,7 +14,7 @@
       "chronoIndex": null,
       "studio": "New World Pictures",
       "tmdbId": 8867,
-      "posterPath": null,
+      "posterPath": "posters/the-punisher-1989.webp",
       "tmdbType": "movie",
       "overview": "The avenging angel of Marvel Comics fame comes brilliantly to life in this searing action-adventure thriller! Dolph Lundgren stars as Frank Castle, a veteran cop who loses his entire family to a mafia car bomb. His ex-partner believes Castle survived the blast and became the Punisher, living in the sewers and exacting vigilante violence against mob bosses throughout the city. When the populace is caught in the midst of a gang war that he caused, Castle must again emerge from the shadows and save the innocent.",
       "runtime": 89
@@ -579,8 +579,10 @@
       "studio": "Marvel Studios",
       "tmdbId": 211387,
       "tmdbType": "movie",
-      "posterPath": null,
-      "note": "Marvel One-Shot"
+      "posterPath": "posters/agent-carter-one-shot-2013.jpg",
+      "note": "Marvel One-Shot",
+      "overview": "Agent Peggy Carter is relegated to a desk job and frustrated at her male boss and comrades' sexist dismissal of her place in the SSR. Ordered to work late one night, Carter gets an alert that the villain Zodiac has been spotted and decides to take care of it herself.",
+      "runtime": 15
     },
     {
       "id": "agents-of-s-h-i-e-l-d-2013",
@@ -1410,7 +1412,7 @@
       "chronoIndex": 43,
       "studio": "Marvel Studios",
       "tmdbId": 524434,
-      "posterPath": null,
+      "posterPath": "posters/eternals-2021.webp",
       "tmdbType": "movie",
       "overview": "The Eternals are a team of ancient aliens who have been living on Earth in secret for thousands of years. When an unexpected tragedy forces them out of the shadows, they are forced to reunite against mankind’s most ancient enemy, the Deviants.",
       "runtime": 156
@@ -2028,7 +2030,7 @@
       "posterPath": null,
       "tmdbType": "movie",
       "overview": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
-      "runtime": 165
+      "runtime": 151
     },
     {
       "id": "avengers-secret-wars-2027",
@@ -2045,6 +2047,23 @@
       "posterPath": null,
       "tmdbType": "movie",
       "overview": "An upcoming film in Phase Six of the Marvel Cinematic Universe (MCU) and the finale of The Multiverse Saga."
+    },
+    {
+      "id": "visionquest-official-podcast-2026",
+      "title": "VisionQuest Official Podcast",
+      "type": "movie",
+      "releaseDate": "2026-11-10",
+      "tmdbId": 1823245,
+      "tmdbType": "movie",
+      "posterPath": "posters/visionquest-official-podcast-2026.jpg",
+      "universe": "mcu",
+      "collection": "marvel-studios",
+      "saga": "Multiverse Saga",
+      "phase": 6,
+      "chronoIndex": 74,
+      "studio": "Marvel Studios",
+      "runtime": 63,
+      "overview": "Iman Vellani and Frank Alvarez sit down with the cast and showrunner of VisionQuest. Together, they break down the biggest scenes throughout the series, unpack what these events mean for Vision, Ultron, and Tommy, and share behind-the-scenes stories from the set and the writers' room."
     }
   ],
   "seasons": [
@@ -2055,7 +2074,8 @@
       "label": "Season 1",
       "episodeCount": 9,
       "premiereDate": "2024-09-18",
-      "phase": 5
+      "phase": 5,
+      "runtime": 379
     },
     {
       "id": "agent-carter-2015-s1",
@@ -2064,7 +2084,8 @@
       "label": "Season 1",
       "episodeCount": 8,
       "premiereDate": "2015-01-06",
-      "phase": null
+      "phase": null,
+      "runtime": 343
     },
     {
       "id": "agent-carter-2015-s2",
@@ -2073,7 +2094,8 @@
       "label": "Season 2",
       "episodeCount": 10,
       "premiereDate": "2016-01-19",
-      "phase": null
+      "phase": null,
+      "runtime": 434
     },
     {
       "id": "agents-of-s-h-i-e-l-d-2013-s1",
@@ -2082,7 +2104,8 @@
       "label": "Season 1",
       "episodeCount": 22,
       "premiereDate": "2013-09-24",
-      "phase": null
+      "phase": null,
+      "runtime": 952
     },
     {
       "id": "agents-of-s-h-i-e-l-d-2013-s2",
@@ -2091,7 +2114,8 @@
       "label": "Season 2",
       "episodeCount": 22,
       "premiereDate": "2014-09-23",
-      "phase": null
+      "phase": null,
+      "runtime": 954
     },
     {
       "id": "agents-of-s-h-i-e-l-d-2013-s3",
@@ -2100,7 +2124,8 @@
       "label": "Season 3",
       "episodeCount": 22,
       "premiereDate": "2015-09-29",
-      "phase": null
+      "phase": null,
+      "runtime": 954
     },
     {
       "id": "agents-of-s-h-i-e-l-d-2013-s4",
@@ -2109,7 +2134,8 @@
       "label": "Season 4",
       "episodeCount": 22,
       "premiereDate": "2016-09-20",
-      "phase": null
+      "phase": null,
+      "runtime": 960
     },
     {
       "id": "agents-of-s-h-i-e-l-d-2013-s5",
@@ -2118,7 +2144,8 @@
       "label": "Season 5",
       "episodeCount": 22,
       "premiereDate": "2017-12-01",
-      "phase": null
+      "phase": null,
+      "runtime": 963
     },
     {
       "id": "agents-of-s-h-i-e-l-d-2013-s6",
@@ -2127,7 +2154,8 @@
       "label": "Season 6",
       "episodeCount": 13,
       "premiereDate": "2019-05-10",
-      "phase": null
+      "phase": null,
+      "runtime": 576
     },
     {
       "id": "agents-of-s-h-i-e-l-d-2013-s7",
@@ -2136,7 +2164,8 @@
       "label": "Season 7",
       "episodeCount": 13,
       "premiereDate": "2020-05-27",
-      "phase": null
+      "phase": null,
+      "runtime": 573
     },
     {
       "id": "cloak-and-dagger-2018-s1",
@@ -2145,7 +2174,8 @@
       "label": "Season 1",
       "episodeCount": 10,
       "premiereDate": "2018-06-07",
-      "phase": null
+      "phase": null,
+      "runtime": 425
     },
     {
       "id": "cloak-and-dagger-2018-s2",
@@ -2154,7 +2184,8 @@
       "label": "Season 2",
       "episodeCount": 10,
       "premiereDate": "2019-04-01",
-      "phase": null
+      "phase": null,
+      "runtime": 409
     },
     {
       "id": "daredevil-2015-s1",
@@ -2163,7 +2194,8 @@
       "label": "Season 1",
       "episodeCount": 13,
       "premiereDate": "2015-04-10",
-      "phase": null
+      "phase": null,
+      "runtime": 712
     },
     {
       "id": "daredevil-2015-s2",
@@ -2172,7 +2204,8 @@
       "label": "Season 2",
       "episodeCount": 13,
       "premiereDate": "2016-03-18",
-      "phase": null
+      "phase": null,
+      "runtime": 712
     },
     {
       "id": "daredevil-2015-s3",
@@ -2181,7 +2214,8 @@
       "label": "Season 3",
       "episodeCount": 13,
       "premiereDate": "2018-10-19",
-      "phase": null
+      "phase": null,
+      "runtime": 676
     },
     {
       "id": "daredevil-born-again-2025-s1",
@@ -2190,7 +2224,8 @@
       "label": "Season 1",
       "episodeCount": 9,
       "premiereDate": "2025-03-04",
-      "phase": 5
+      "phase": 5,
+      "runtime": 455
     },
     {
       "id": "daredevil-born-again-2025-s2",
@@ -2199,7 +2234,8 @@
       "label": "Season 2",
       "episodeCount": 8,
       "premiereDate": "2026-03-24",
-      "phase": 6
+      "phase": 6,
+      "runtime": 413
     },
     {
       "id": "daredevil-born-again-2025-s3",
@@ -2217,7 +2253,8 @@
       "label": "Season 1",
       "episodeCount": 5,
       "premiereDate": "2024-01-09",
-      "phase": 5
+      "phase": 5,
+      "runtime": 213
     },
     {
       "id": "eyes-of-wakanda-2025-s1",
@@ -2226,7 +2263,8 @@
       "label": "Season 1",
       "episodeCount": 4,
       "premiereDate": "2025-08-01",
-      "phase": 5
+      "phase": 5,
+      "runtime": 125
     },
     {
       "id": "hawkeye-2021-s1",
@@ -2235,7 +2273,8 @@
       "label": "Season 1",
       "episodeCount": 6,
       "premiereDate": "2021-11-24",
-      "phase": 4
+      "phase": 4,
+      "runtime": 297
     },
     {
       "id": "helstrom-2020-s1",
@@ -2244,7 +2283,8 @@
       "label": "Season 1",
       "episodeCount": 10,
       "premiereDate": "2020-10-16",
-      "phase": null
+      "phase": null,
+      "runtime": 516
     },
     {
       "id": "i-am-groot-2022-s1",
@@ -2253,7 +2293,8 @@
       "label": "Season 1",
       "episodeCount": 5,
       "premiereDate": "2022-08-10",
-      "phase": 4
+      "phase": 4,
+      "runtime": 29
     },
     {
       "id": "i-am-groot-2022-s2",
@@ -2262,7 +2303,8 @@
       "label": "Season 2",
       "episodeCount": 5,
       "premiereDate": "2023-09-06",
-      "phase": 5
+      "phase": 5,
+      "runtime": 24
     },
     {
       "id": "inhumans-2017-s1",
@@ -2271,7 +2313,8 @@
       "label": "Season 1",
       "episodeCount": 8,
       "premiereDate": "2017-09-29",
-      "phase": null
+      "phase": null,
+      "runtime": 336
     },
     {
       "id": "iron-fist-2017-s1",
@@ -2280,7 +2323,8 @@
       "label": "Season 1",
       "episodeCount": 13,
       "premiereDate": "2017-03-17",
-      "phase": null
+      "phase": null,
+      "runtime": 726
     },
     {
       "id": "iron-fist-2017-s2",
@@ -2289,7 +2333,8 @@
       "label": "Season 2",
       "episodeCount": 10,
       "premiereDate": "2018-09-07",
-      "phase": null
+      "phase": null,
+      "runtime": 526
     },
     {
       "id": "ironheart-2025-s1",
@@ -2298,7 +2343,8 @@
       "label": "Season 1",
       "episodeCount": 6,
       "premiereDate": "2025-06-24",
-      "phase": 5
+      "phase": 5,
+      "runtime": 305
     },
     {
       "id": "jessica-jones-2015-s1",
@@ -2307,7 +2353,8 @@
       "label": "Season 1",
       "episodeCount": 13,
       "premiereDate": "2015-11-20",
-      "phase": null
+      "phase": null,
+      "runtime": 698
     },
     {
       "id": "jessica-jones-2015-s2",
@@ -2316,7 +2363,8 @@
       "label": "Season 2",
       "episodeCount": 13,
       "premiereDate": "2018-03-08",
-      "phase": null
+      "phase": null,
+      "runtime": 673
     },
     {
       "id": "jessica-jones-2015-s3",
@@ -2325,7 +2373,8 @@
       "label": "Season 3",
       "episodeCount": 13,
       "premiereDate": "2019-06-14",
-      "phase": null
+      "phase": null,
+      "runtime": 659
     },
     {
       "id": "legion-2017-s1",
@@ -2334,7 +2383,8 @@
       "label": "Season 1",
       "episodeCount": 8,
       "premiereDate": "2017-02-08",
-      "phase": null
+      "phase": null,
+      "runtime": 423
     },
     {
       "id": "legion-2017-s2",
@@ -2343,7 +2393,8 @@
       "label": "Season 2",
       "episodeCount": 11,
       "premiereDate": "2018-04-03",
-      "phase": null
+      "phase": null,
+      "runtime": 548
     },
     {
       "id": "legion-2017-s3",
@@ -2352,7 +2403,8 @@
       "label": "Season 3",
       "episodeCount": 8,
       "premiereDate": "2019-06-24",
-      "phase": null
+      "phase": null,
+      "runtime": 386
     },
     {
       "id": "loki-2021-s1",
@@ -2361,7 +2413,8 @@
       "label": "Season 1",
       "episodeCount": 6,
       "premiereDate": "2021-06-09",
-      "phase": 4
+      "phase": 4,
+      "runtime": 302
     },
     {
       "id": "loki-2021-s2",
@@ -2370,7 +2423,8 @@
       "label": "Season 2",
       "episodeCount": 6,
       "premiereDate": "2023-10-06",
-      "phase": 5
+      "phase": 5,
+      "runtime": 313
     },
     {
       "id": "luke-cage-2016-s1",
@@ -2379,7 +2433,8 @@
       "label": "Season 1",
       "episodeCount": 13,
       "premiereDate": "2016-09-30",
-      "phase": null
+      "phase": null,
+      "runtime": 704
     },
     {
       "id": "luke-cage-2016-s2",
@@ -2388,7 +2443,8 @@
       "label": "Season 2",
       "episodeCount": 13,
       "premiereDate": "2018-06-22",
-      "phase": null
+      "phase": null,
+      "runtime": 763
     },
     {
       "id": "marvel-zombies-2025-s1",
@@ -2397,7 +2453,8 @@
       "label": "Season 1",
       "episodeCount": 4,
       "premiereDate": "2025-09-24",
-      "phase": 5
+      "phase": 5,
+      "runtime": 137
     },
     {
       "id": "moon-knight-2022-s1",
@@ -2406,7 +2463,8 @@
       "label": "Season 1",
       "episodeCount": 6,
       "premiereDate": "2022-03-30",
-      "phase": 4
+      "phase": 4,
+      "runtime": 302
     },
     {
       "id": "ms-marvel-2022-s1",
@@ -2415,7 +2473,8 @@
       "label": "Season 1",
       "episodeCount": 6,
       "premiereDate": "2022-06-08",
-      "phase": 4
+      "phase": 4,
+      "runtime": 289
     },
     {
       "id": "runaways-2017-s1",
@@ -2424,7 +2483,8 @@
       "label": "Season 1",
       "episodeCount": 10,
       "premiereDate": "2017-11-21",
-      "phase": null
+      "phase": null,
+      "runtime": 503
     },
     {
       "id": "runaways-2017-s2",
@@ -2433,7 +2493,8 @@
       "label": "Season 2",
       "episodeCount": 13,
       "premiereDate": "2018-12-21",
-      "phase": null
+      "phase": null,
+      "runtime": 627
     },
     {
       "id": "runaways-2017-s3",
@@ -2442,7 +2503,8 @@
       "label": "Season 3",
       "episodeCount": 10,
       "premiereDate": "2019-12-13",
-      "phase": null
+      "phase": null,
+      "runtime": 487
     },
     {
       "id": "secret-invasion-2023-s1",
@@ -2451,7 +2513,8 @@
       "label": "Season 1",
       "episodeCount": 6,
       "premiereDate": "2023-06-21",
-      "phase": 5
+      "phase": 5,
+      "runtime": 262
     },
     {
       "id": "she-hulk-attorney-at-law-2022-s1",
@@ -2460,7 +2523,8 @@
       "label": "Season 1",
       "episodeCount": 9,
       "premiereDate": "2022-08-18",
-      "phase": 4
+      "phase": 4,
+      "runtime": 309
     },
     {
       "id": "the-defenders-2017-s1",
@@ -2469,7 +2533,8 @@
       "label": "Season 1 (mini)",
       "episodeCount": 8,
       "premiereDate": "2017-08-18",
-      "phase": null
+      "phase": null,
+      "runtime": 394
     },
     {
       "id": "the-falcon-and-the-winter-soldier-2021-s1",
@@ -2478,7 +2543,8 @@
       "label": "Season 1",
       "episodeCount": 6,
       "premiereDate": "2021-03-19",
-      "phase": 4
+      "phase": 4,
+      "runtime": 330
     },
     {
       "id": "the-gifted-2017-s1",
@@ -2487,7 +2553,8 @@
       "label": "Season 1",
       "episodeCount": 13,
       "premiereDate": "2017-10-02",
-      "phase": null
+      "phase": null,
+      "runtime": 582
     },
     {
       "id": "the-gifted-2017-s2",
@@ -2496,7 +2563,8 @@
       "label": "Season 2",
       "episodeCount": 16,
       "premiereDate": "2018-09-25",
-      "phase": null
+      "phase": null,
+      "runtime": 712
     },
     {
       "id": "the-punisher-2017-s1",
@@ -2505,7 +2573,8 @@
       "label": "Season 1",
       "episodeCount": 13,
       "premiereDate": "2017-11-17",
-      "phase": null
+      "phase": null,
+      "runtime": 699
     },
     {
       "id": "the-punisher-2017-s2",
@@ -2514,7 +2583,8 @@
       "label": "Season 2",
       "episodeCount": 13,
       "premiereDate": "2019-01-18",
-      "phase": null
+      "phase": null,
+      "runtime": 685
     },
     {
       "id": "visionquest-2026-s1",
@@ -2523,7 +2593,8 @@
       "label": "Season 1",
       "episodeCount": 8,
       "premiereDate": "2026-10-14",
-      "phase": 6
+      "phase": 6,
+      "runtime": 451
     },
     {
       "id": "wandavision-2021-s1",
@@ -2532,7 +2603,8 @@
       "label": "Season 1",
       "episodeCount": 9,
       "premiereDate": "2021-01-15",
-      "phase": 4
+      "phase": 4,
+      "runtime": 363
     },
     {
       "id": "what-if-2021-s1",
@@ -2541,7 +2613,8 @@
       "label": "Season 1",
       "episodeCount": 9,
       "premiereDate": "2021-08-11",
-      "phase": 4
+      "phase": 4,
+      "runtime": 323
     },
     {
       "id": "what-if-2021-s2",
@@ -2550,7 +2623,8 @@
       "label": "Season 2",
       "episodeCount": 9,
       "premiereDate": "2023-12-22",
-      "phase": 5
+      "phase": 5,
+      "runtime": 289
     },
     {
       "id": "what-if-2021-s3",
@@ -2559,7 +2633,8 @@
       "label": "Season 3",
       "episodeCount": 8,
       "premiereDate": "2024-12-22",
-      "phase": 5
+      "phase": 5,
+      "runtime": 253
     },
     {
       "id": "wonder-man-2026-s1",
@@ -2568,7 +2643,8 @@
       "label": "Season 1",
       "episodeCount": 8,
       "premiereDate": "2026-01-27",
-      "phase": 6
+      "phase": 6,
+      "runtime": 267
     },
     {
       "id": "x-men-97-2024-s1",
@@ -2577,7 +2653,8 @@
       "label": "Season 1",
       "episodeCount": 10,
       "premiereDate": "2024-03-20",
-      "phase": null
+      "phase": null,
+      "runtime": 343
     },
     {
       "id": "your-friendly-neighborhood-spider-man-2025-s1",
@@ -2586,7 +2663,8 @@
       "label": "Season 1",
       "episodeCount": 10,
       "premiereDate": "2025-01-29",
-      "phase": 5
+      "phase": 5,
+      "runtime": 317
     },
     {
       "id": "your-friendly-neighborhood-spider-man-2025-s2",
@@ -2605,7 +2683,7 @@
       "episodeCount": 9,
       "premiereDate": "2026-07-01",
       "phase": null,
-      "runtime": null
+      "runtime": 287
     }
   ]
 }
